@@ -1,0 +1,1650 @@
+{
+	"info": {
+		"_postman_id": "YOUR_COLLECTION_ID_HERE",
+		"name": "Node.js Hybrid API Collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "YOUR_EXPORTER_ID_HERE"
+	},
+	"item": [
+		{
+			"name": "00. Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}",
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "01. Authentication & Users",
+			"item": [
+				{
+					"name": "Register Admin",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"adminuser\",\n    \"password\": \"Admin@123\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/register",
+							"host": [
+								"{{baseUrl}}",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Register Admin",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"adminuser\",\n    \"password\": \"Admin@123\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users/register",
+									"host": [
+										"{{baseUrl}}",
+										"users",
+										"register"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\"message\":\"User registered successfully\",\"user\":{\"username\":\"adminuser\",\"email\":\"admin@example.com\",\"role\":\"admin\",\"UserId\":1,\"CreatedAt\":\"2024-07-31T16:11:43.000Z\",\"UpdatedAt\":\"2024-07-31T16:11:43.000Z\"}}"
+						}
+					]
+				},
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"normaluser\",\n    \"password\": \"User@123\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/register",
+							"host": [
+								"{{baseUrl}}",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Register User",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"normaluser\",\n    \"password\": \"User@123\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users/register",
+									"host": [
+										"{{baseUrl}}",
+										"users",
+										"register"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\"message\":\"User registered successfully\",\"user\":{\"username\":\"normaluser\",\"email\":\"user@example.com\",\"role\":\"user\",\"UserId\":2,\"CreatedAt\":\"2024-07-31T16:12:00.000Z\",\"UpdatedAt\":\"2024-07-31T16:12:00.000Z\"}}"
+						}
+					]
+				},
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"adminJwt\", jsonData.token);",
+									"pm.environment.set(\"adminUserId\", jsonData.user.UserId);",
+									"console.log(\"Admin JWT: \" + pm.environment.get(\"adminJwt\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"adminuser\",\n    \"password\": \"Admin@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/login",
+							"host": [
+								"{{baseUrl}}",
+								"users",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"userJwt\", jsonData.token);",
+									"pm.environment.set(\"userUserId\", jsonData.user.UserId);",
+									"console.log(\"User JWT: \" + pm.environment.get(\"userJwt\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"normaluser\",\n    \"password\": \"User@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/login",
+							"host": [
+								"{{baseUrl}}",
+								"users",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Users (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User By ID (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{adminUserId}}",
+							"host": [
+								"{{baseUrl}}",
+								"users"
+							],
+							"path": [
+								"{{adminUserId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update User (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin.updated@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/{{adminUserId}}",
+							"host": [
+								"{{baseUrl}}",
+								"users"
+							],
+							"path": [
+								"{{adminUserId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/logout",
+							"host": [
+								"{{baseUrl}}",
+								"users",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02. Employees (MS SQL)",
+			"item": [
+				{
+					"name": "Create Employee (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.employee && jsonData.employee.EmployeeId) {",
+									"    pm.environment.set(\"employeeId\", jsonData.employee.EmployeeId);",
+									"    console.log(\"Employee ID: \" + pm.environment.get(\"employeeId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstName\": \"Alice\",\n    \"lastName\": \"Johnson\",\n    \"email\": \"alice.j@example.com\",\n    \"phoneNumber\": \"+1-555-0101\",\n    \"hireDate\": \"2023-01-15\",\n    \"jobId\": \"DEV-001\",\n    \"salary\": 75000,\n    \"departmentId\": 101\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/employees",
+							"host": [
+								"{{baseUrl}}",
+								"employees"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Employees (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/employees",
+							"host": [
+								"{{baseUrl}}",
+								"employees"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Employee by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/employees/{{employeeId}}",
+							"host": [
+								"{{baseUrl}}",
+								"employees"
+							],
+							"path": [
+								"{{employeeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Employee (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"salary\": 80000,\n    \"phoneNumber\": \"+1-555-0102\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/employees/{{employeeId}}",
+							"host": [
+								"{{baseUrl}}",
+								"employees"
+							],
+							"path": [
+								"{{employeeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Employee (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/employees/{{employeeId}}",
+							"host": [
+								"{{baseUrl}}",
+								"employees"
+							],
+							"path": [
+								"{{employeeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03. Departments (MS SQL)",
+			"item": [
+				{
+					"name": "Create Department (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.department && jsonData.department.DepartmentId) {",
+									"    pm.environment.set(\"departmentId\", jsonData.department.DepartmentId);",
+									"    console.log(\"Department ID: \" + pm.environment.get(\"departmentId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Engineering\",\n    \"location\": \"Building A, Floor 3\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/departments",
+							"host": [
+								"{{baseUrl}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Departments (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/departments",
+							"host": [
+								"{{baseUrl}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Department by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/departments/{{departmentId}}",
+							"host": [
+								"{{baseUrl}}",
+								"departments"
+							],
+							"path": [
+								"{{departmentId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Department (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location\": \"Building C, Floor 2\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/departments/{{departmentId}}",
+							"host": [
+								"{{baseUrl}}",
+								"departments"
+							],
+							"path": [
+								"{{departmentId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Department (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/departments/{{departmentId}}",
+							"host": [
+								"{{baseUrl}}",
+								"departments"
+							],
+							"path": [
+								"{{departmentId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04. Tasks (Sequelize - MS SQL)",
+			"item": [
+				{
+					"name": "Create Task (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.task && jsonData.task.TaskId) {",
+									"    pm.environment.set(\"taskId\", jsonData.task.TaskId);",
+									"    console.log(\"Task ID: \" + pm.environment.get(\"taskId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Implement User Authentication\",\n    \"description\": \"Develop and integrate JWT-based authentication for user module.\",\n    \"status\": \"Pending\",\n    \"priority\": \"High\",\n    \"dueDate\": \"2024-08-15\",\n    \"assignedToEmployeeId\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/tasks",
+							"host": [
+								"{{baseUrl}}",
+								"tasks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Tasks (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tasks",
+							"host": [
+								"{{baseUrl}}",
+								"tasks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Task by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}",
+								"tasks"
+							],
+							"path": [
+								"{{taskId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Task (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"In Progress\",\n    \"priority\": \"Medium\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}",
+								"tasks"
+							],
+							"path": [
+								"{{taskId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Task (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}",
+								"tasks"
+							],
+							"path": [
+								"{{taskId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "05. Blog Posts (MS SQL + File Upload)",
+			"item": [
+				{
+					"name": "Create Blog Post (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.blogPost && jsonData.blogPost.PostId) {",
+									"    pm.environment.set(\"blogPostId\", jsonData.blogPost.PostId);",
+									"    console.log(\"Blog Post ID: \" + pm.environment.get(\"blogPostId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "My First Blog Post",
+									"type": "text"
+								},
+								{
+									"key": "content",
+									"value": "This is the amazing content of my very first blog post.",
+									"type": "text"
+								},
+								{
+									"key": "blogImage",
+									"type": "file",
+									"src": "/path/to/your/image.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/blogs",
+							"host": [
+								"{{baseUrl}}",
+								"blogs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Blog Posts (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/blogs",
+							"host": [
+								"{{baseUrl}}",
+								"blogs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Blog Post by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/blogs/{{blogPostId}}",
+							"host": [
+								"{{baseUrl}}",
+								"blogs"
+							],
+							"path": [
+								"{{blogPostId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Blog Post (Admin Only)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "content",
+									"value": "This is the updated content of my blog post, now it's even better!",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "published",
+									"type": "text"
+								},
+								{
+									"key": "blogImage",
+									"type": "file",
+									"src": "/path/to/your/new_image.png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/blogs/{{blogPostId}}",
+							"host": [
+								"{{baseUrl}}",
+								"blogs"
+							],
+							"path": [
+								"{{blogPostId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Blog Post (Admin Only)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/blogs/{{blogPostId}}",
+							"host": [
+								"{{baseUrl}}",
+								"blogs"
+							],
+							"path": [
+								"{{blogPostId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "06. Products (Sequelize + Multiple File Upload)",
+			"item": [
+				{
+					"name": "Create Product (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.product && jsonData.product.ProductId) {",
+									"    pm.environment.set(\"productId\", jsonData.product.ProductId);",
+									"    console.log(\"Product ID: \" + pm.environment.get(\"productId\"));",
+									"    if (jsonData.product.images && jsonData.product.images.length > 0) {",
+									"        pm.environment.set(\"productImageId\", jsonData.product.images[0].ImageId);",
+									"        console.log(\"Product Image ID (first one): \" + pm.environment.get(\"productImageId\"));",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "Gaming Headset Pro",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "High-fidelity gaming headset with noise-cancelling microphone.",
+									"type": "text"
+								},
+								{
+									"key": "price",
+									"value": "99.99",
+									"type": "text"
+								},
+								{
+									"key": "stock",
+									"value": "200",
+									"type": "text"
+								},
+								{
+									"key": "category",
+									"value": "Audio",
+									"type": "text"
+								},
+								{
+									"key": "productImages",
+									"type": "file",
+									"src": "/path/to/your/headset1.jpg"
+								},
+								{
+									"key": "productImages",
+									"type": "file",
+									"src": "/path/to/your/headset2.png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Products (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": [
+								"{{baseUrl}}",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Product by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}",
+								"products"
+							],
+							"path": [
+								"{{productId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "Updated description: High-fidelity gaming headset with noise-cancelling microphone and RGB lighting.",
+									"type": "text"
+								},
+								{
+									"key": "price",
+									"value": "89.99",
+									"type": "text"
+								},
+								{
+									"key": "productImages",
+									"type": "file",
+									"src": "/path/to/your/new_headset_angle.jpg",
+									"contentType": "image/jpeg"
+								},
+								{
+									"key": "deleteImageIds",
+									"value": "[{{productImageId}}]",
+									"type": "text",
+									"description": "Provide a JSON string array of ImageIds to delete"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}",
+								"products"
+							],
+							"path": [
+								"{{productId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Product (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}",
+								"products"
+							],
+							"path": [
+								"{{productId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "07. Complaints (MS SQL Read, MS SQL/Mongo Write)",
+			"item": [
+				{
+					"name": "Create Complaint (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.complaint && jsonData.complaint.ComplaintId) {",
+									"    pm.environment.set(\"complaintId\", jsonData.complaint.ComplaintId);",
+									"    console.log(\"Complaint ID: \" + pm.environment.get(\"complaintId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Broken Chair in Meeting Room\",\n    \"description\": \"The chair in meeting room 3 is wobbly and unsafe.\",\n    \"reportedBy\": \"User A\",\n    \"contactEmail\": \"user.a@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/complaints",
+							"host": [
+								"{{baseUrl}}",
+								"complaints"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Complaints (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/complaints",
+							"host": [
+								"{{baseUrl}}",
+								"complaints"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Complaint by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/complaints/{{complaintId}}",
+							"host": [
+								"{{baseUrl}}",
+								"complaints"
+							],
+							"path": [
+								"{{complaintId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Complaint (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"InProgress\",\n    \"description\": \"Chair repair request submitted to facilities team.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/complaints/{{complaintId}}",
+							"host": [
+								"{{baseUrl}}",
+								"complaints"
+							],
+							"path": [
+								"{{complaintId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Complaint (Admin Only)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/complaints/{{complaintId}}",
+							"host": [
+								"{{baseUrl}}",
+								"complaints"
+							],
+							"path": [
+								"{{complaintId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "08. Candidate Interviews (MongoDB Only)",
+			"item": [
+				{
+					"name": "Create Interview (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.interview && jsonData.interview._id) {",
+									"    pm.environment.set(\"interviewId\", jsonData.interview._id);",
+									"    console.log(\"Interview ID: \" + pm.environment.get(\"interviewId\"));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"candidateName\": \"Laura Davis\",\n    \"interviewerName\": \"Mark White\",\n    \"interviewDate\": \"2024-08-05T10:00:00Z\",\n    \"status\": \"Scheduled\",\n    \"notes\": \"Initial screening call. Good communication skills. Needs more depth in React.\",\n    \"score\": 6.8\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/interviews",
+							"host": [
+								"{{baseUrl}}",
+								"interviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Interviews (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/interviews",
+							"host": [
+								"{{baseUrl}}",
+								"interviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Interview by ID (User/Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('userJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/interviews/{{interviewId}}",
+							"host": [
+								"{{baseUrl}}",
+								"interviews"
+							],
+							"path": [
+								"{{interviewId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Interview (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"Completed\",\n    \"feedback\": \"Passed first round. Recommend for technical deep dive.\",\n    \"score\": 7.8\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/interviews/{{interviewId}}",
+							"host": [
+								"{{baseUrl}}",
+								"interviews"
+							],
+							"path": [
+								"{{interviewId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Interview (Admin)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.request.headers.add({ key: 'Authorization', value: `Bearer ${pm.environment.get('adminJwt')}` });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/interviews/{{interviewId}}",
+							"host": [
+								"{{baseUrl}}",
+								"interviews"
+							],
+							"path": [
+								"{{interviewId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

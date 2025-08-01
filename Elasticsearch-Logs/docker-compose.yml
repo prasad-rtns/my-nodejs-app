@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # Your existing Node.js application service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - /app/node_modules # To prevent host node_modules from overriding container ones
+      - ./logs:/app/logs # Mount the logs directory to persist logs
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_HOST=db
+      - MONGO_URI=mongodb://mongodb:27017/your_project_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # Add other environment variables as needed
+    depends_on:
+      - db
+      - mongodb
+      - redis
+      - elasticsearch # Your app doesn't directly depend on ES for logging, but good to start ES first.
+    networks:
+      - app-network
+
+  # Your existing SQL Server (assuming 'db')
+  db:
+    # ... (your existing SQL Server configuration)
+    networks:
+      - app-network
+
+  # Your existing MongoDB service
+  mongodb:
+    # ... (your existing MongoDB configuration)
+    networks:
+      - app-network
+
+  # Your existing Redis service
+  redis:
+    # ... (your existing Redis configuration)
+    networks:
+      - app-network
+
+  # Elasticsearch Service for Logging
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0 # Use a specific, recent version
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node # For single-node development setup
+      - xpack.security.enabled=false # Disable security for easy local dev setup (DO NOT USE IN PROD)
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m # Adjust memory as needed for your machine
+    ports:
+      - '9200:9200'
+      - '9300:9300'
+    volumes:
+      - esdata:/usr/share/elasticsearch/data # Persist ES data
+    networks:
+      - app-network
+
+  # Kibana Service
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.14.0 # Match ES version
+    container_name: kibana
+    ports:
+      - '5601:5601'
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200 # Connects to the elasticsearch service by name
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+
+  # Filebeat Service for Log Shipping
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.14.0 # Match ES/Kibana version
+    container_name: filebeat
+    user: root # Needed to read host-mounted logs, be careful in production
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro # Mount Filebeat config
+      - ./logs:/app/logs:ro # Mount your application's log directory
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro # For auto-discovery of container logs (optional but useful)
+      - /var/run/docker.sock:/var/run/docker.sock:ro # For auto-discovery (optional but useful)
+    command: filebeat -e -strict.perms=false # -e for logging to stderr, -strict.perms=false for dev
+    depends_on:
+      - elasticsearch # Filebeat sends logs to Elasticsearch
+    networks:
+      - app-network
+
+volumes:
+  esdata: # Define the volume for Elasticsearch data
+
+networks:
+  app-network:
+    driver: bridge

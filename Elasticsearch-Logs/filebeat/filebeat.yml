@@ -1,0 +1,41 @@
+# filebeat/filebeat.yml
+filebeat.inputs:
+- type: filestream
+  id: your-app-logs # Unique ID for this input
+  enabled: true
+  paths:
+    - /app/logs/*.log # Path inside the Filebeat container where your app's logs are mounted
+  fields:
+    application: your-project-name # Custom field to identify your app's logs
+    environment: ${NODE_ENV:development} # Dynamically get NODE_ENV from app or default
+
+  processors:
+    - decode_json_fields:
+        fields: ["message"] # Assuming your log messages might contain JSON strings
+        target: "json"
+        overwrite_keys: true
+        add_error: true
+    - add_host_metadata: ~
+    - add_docker_metadata: ~ # If you're using Docker for your app too
+    - add_process_metadata:
+        match_pids: ["/var/run/docker.sock"] # For Docker process metadata
+    - add_fields:
+        target: ''
+        fields:
+          service.name: your-nodejs-app # Another way to identify your service
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"] # Connects to the elasticsearch service within the Docker network
+  username: "elastic" # Only if xpack.security.enabled=true in ES (not in this example)
+  password: "changeme" # Only if xpack.security.enabled=true in ES (not in this example)
+  # Uncomment and configure if you enable security on Elasticsearch:
+  # protocol: https
+  # ssl.verification_mode: none # For self-signed certs in dev, DO NOT USE IN PROD
+  # ssl.certificate_authorities: ["/etc/ssl/certs/ca.crt"] # Path to your CA cert if using SSL/TLS
+
+# Setup Kibana dashboards and index patterns automatically
+setup.kibana:
+  host: "kibana:5601" # Connects to the kibana service within the Docker network
+  # Uncomment and configure if you enable security on Kibana:
+  # username: "elastic"
+  # password: "changeme"

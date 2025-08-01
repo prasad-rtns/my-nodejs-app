@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # Node.js Application Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: node-express-app
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_MAIN_SERVER: mssql_main
+      DB_MAIN_USER: sa
+      DB_MAIN_PASSWORD: YourMainDbStrongPassword!
+      DB_MAIN_DATABASE: NodeJSDemoDB
+      DB_ANALYTICS_SERVER: mssql_analytics
+      DB_ANALYTICS_USER: sa
+      DB_ANALYTICS_PASSWORD: YourAnalyticsDbStrongPassword!
+      DB_ANALYTICS_DATABASE: AnalyticsDB
+      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB # <-- NEW: MongoDB URI
+      JWT_SECRET: a_very_secret_key_for_jwt_signing
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      LOG_LEVEL: debug
+      PROFILER_ENABLED: 'false'
+    depends_on:
+      - mssql_main
+      - mssql_analytics
+      - redis
+      - mongodb # <-- NEW: Depend on MongoDB
+    # volumes:
+    #   - .:/app
+    #   - /app/node_modules
+    command: npm run dev
+
+  # Main MS SQL Server Service
+  mssql_main:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: mssql_main_db
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourMainDbStrongPassword!"
+      MSSQL_PID: "Developer"
+    volumes:
+      - mssql_main_data:/var/opt/mssql
+
+  # Analytics MS SQL Server Service
+  mssql_analytics:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: mssql_analytics_db
+    ports:
+      - "1434:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourAnalyticsDbStrongPassword!"
+      MSSQL_PID: "Developer"
+    volumes:
+      - mssql_analytics_data:/var/opt/mssql
+
+  # Redis Cache Service
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # MongoDB Service <-- NEW
+  mongodb:
+    image: mongo:4.4 # Use a stable MongoDB version
+    container_name: mongodb_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root # Optional: for basic auth
+      MONGO_INITDB_ROOT_PASSWORD: YourMongoDbRootPassword! # CHANGE THIS!
+      MONGO_INITDB_DATABASE: NodeJSDemoMongoDB # Default database
+    # If you want to use auth, update MONGO_URI in app service to include credentials:
+    # MONGO_URI: mongodb://root:YourMongoDbRootPassword!@mongodb:27017/NodeJSDemoMongoDB?authSource=admin
+
+volumes:
+  mssql_main_data:
+  mssql_analytics_data:
+  redis_data:
+  mongodb_data: # <-- NEW: Volume for MongoDB data
