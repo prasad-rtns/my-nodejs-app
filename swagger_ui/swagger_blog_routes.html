@@ -1,0 +1,21 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blog API Swagger UI</title>
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({
+        spec: "openapi: 3.0.0\ninfo:\n  title: Blog API\n  version: 1.0.0\n  description: API for managing blog posts\ntags:\n- name: Blog Posts\n  description: APIs to manage blog posts\npaths:\n  /blogs/public:\n    post:\n      summary: Submit a blog post draft (public access)\n      tags:\n      - Blog Posts\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema:\n              type: object\n              required:\n              - title\n              - authorName\n              properties:\n                title:\n                  type: string\n                  example: My Blog Title\n                content:\n                  type: string\n                  example: Blog content goes here...\n                authorName:\n                  type: string\n                  example: Guest Author\n                blogImage:\n                  type: string\n                  format: binary\n                  description: Optional image file\n      responses:\n        '201':\n          description: Blog post submitted\n        '400':\n          description: Bad request\n        '500':\n          description: Server error\n  /blogs:\n    get:\n      summary: Get blog posts (Admins can filter by status)\n      tags:\n      - Blog Posts\n      security:\n      - bearerAuth: []\n      parameters:\n      - in: query\n        name: status\n        schema:\n          type: string\n          enum:\n          - Draft\n          - Published\n          - Rejected\n        description: Filter blogs by status\n      responses:\n        '200':\n          description: List of blog posts\n        '401':\n          description: Unauthorized\n        '403':\n          description: Forbidden\n        '500':\n          description: Server error\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\n",
+        dom_id: '#swagger-ui',
+      });
+    };
+  </script>
+</body>
+</html>

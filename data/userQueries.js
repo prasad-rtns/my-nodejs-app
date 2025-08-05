@@ -1,5 +1,6 @@
 const { getSqlRequest, sql } = require('./dbConnections'); // Updated import
 const logger = require('../utils/logger');
+const c = require('config');
 
 const getUserById = async (userId, dbName = 'mainDb') => { // Default to 'mainDb'
   try {
@@ -42,9 +43,42 @@ const getDailyActiveUsers = async (date, dbName = 'analyticsDb') => {
   }
 };
 
+// --- THIS IS THE NEW FUNCTION TO FIX THE ERROR ---
+// Fetches a single user by their email address
+const getUserByEmail = async (email, dbName = 'mainDb') => {
+  try {
+    const request = await getSqlRequest(dbName); // Get request for specified DB
+    request.input('Email', sql.NVarChar(100), email);
+    const result = await request.execute('GetUserByEmail');
+    // Logging the recordset to show the actual data structure
+    logger.info(`Email POST: ${email}`);
+    logger.info(`SQL Result recordset: ${JSON.stringify(result.recordset)}`);
+    logger.info(`SQL Result length: ${result.recordset.length}`);
+
+    // Check if any records were returned
+    if (result.recordset.length === 0) {
+      logger.warn(`No user found with email: ${email}`);
+      return null; // No user found
+    }
+
+    // Now, let's correctly access the user object and its properties for logging
+    const user = result.recordset[0];
+    logger.info(`SQL Result - User ID: ${user.UserId}`);
+    logger.info(`SQL Result - Email: ${user.Email}`);
+    logger.info(`SQL Result - PasswordHash: ${user.PasswordHash}`);
+    logger.info(`SQL Result - Role: ${user.Role}`);
+
+    // Return the single user object for the service layer
+    return user;
+  } catch (err) {
+    logger.error('Error fetching user by email:', err.message, err.stack);
+    throw err;
+  }
+};
 
 module.exports = {
   getUserById,
   createUser,
+  getUserByEmail,
   getDailyActiveUsers
 };

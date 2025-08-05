@@ -1,0 +1,76 @@
+openapi: 3.0.0
+info:
+  title: Blog API
+  version: 1.0.0
+  description: API for managing blog posts
+tags:
+- name: Blog Posts
+  description: APIs to manage blog posts
+paths:
+  /blogs/public:
+    post:
+      summary: Submit a blog post draft (public access)
+      tags:
+      - Blog Posts
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - title
+              - authorName
+              properties:
+                title:
+                  type: string
+                  example: My Blog Title
+                content:
+                  type: string
+                  example: Blog content goes here...
+                authorName:
+                  type: string
+                  example: Guest Author
+                blogImage:
+                  type: string
+                  format: binary
+                  description: Optional image file
+      responses:
+        '201':
+          description: Blog post submitted
+        '400':
+          description: Bad request
+        '500':
+          description: Server error
+  /blogs:
+    get:
+      summary: Get blog posts (Admins can filter by status)
+      tags:
+      - Blog Posts
+      security:
+      - bearerAuth: []
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - Draft
+          - Published
+          - Rejected
+        description: Filter blogs by status
+      responses:
+        '200':
+          description: List of blog posts
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

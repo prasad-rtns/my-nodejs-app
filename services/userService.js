@@ -28,13 +28,14 @@ const getUserByEmail = async (email) => {
   const cacheKey = `user_email:${email}`;
   let user = await cache.getCache(cacheKey);
 
-  if (user) {
+  if (user && false) {
     logger.info(`User by email ${email} found in cache.`);
     return user;
   }
 
   user = await userQueries.getUserByEmail(email, 'mainDb');
-  if (user) {
+
+  if (user && false) {
     await cache.setCache(cacheKey, user, CACHE_TTL);
   }
   return user;
@@ -54,13 +55,13 @@ const loginUser = async (email, password) => {
     return null;
   }
 
-  const isMatch = await compare(password, user.passwordHash);
+  const isMatch = await compare(password, user.PasswordHash);
   if (!isMatch) {
     return null;
   }
 
-  const token = jwtUtil.generateToken({ id: user.id, username: user.username, role: user.role });
-  return { user: { id: user.id, username: user.username, email: user.email, role: user.role }, token };
+  const token = jwtUtil.generateToken({ id: user.UserId, username: user.Username, role: user.Role });
+  return { user: { id: user.UserId, username: user.Username, email: user.Email, role: user.Role }, token };
 };
 
 const logoutUser = async (token) => { // <-- NEW: Logout function

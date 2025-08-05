@@ -55,21 +55,30 @@ const logout = async (req, res, next) => { // <-- NEW: Logout controller
 };
 
 
+// Controller function to get a single user by ID
 const getUser = async (req, res, next) => {
   try {
-    const userId = parseInt(req.params.id);
+    const userId = parseInt(req.params.id, 10);
+    // Ensure the ID is a valid number
     if (isNaN(userId)) {
       return res.status(400).json({ message: 'Invalid User ID' });
     }
+
     const user = await userService.getUserById(userId);
+
+    // If no user is found, send a 404 response and stop
     if (!user) {
+      logger.warn(`User with ID ${userId} not found.`);
       return res.status(404).json({ message: 'User not found' });
     }
-    // Only return non-sensitive data
-    const { passwordHash, ...safeUser } = user;
-    res.json(safeUser);
+
+    // On success, send a 200 response with the user data
+    res.status(200).json(user);
   } catch (error) {
-    logger.error(`Error getting user by ID ${req.params.id}:`, error.message);
+    // On any other error (e.g., database), pass it to the global error handler
+    // The global error handler will send the final response,
+    // so we don't send one here.
+    logger.error(`Error getting user by ID ${req.params.id}:`, error.message, error.stack);
     next(error);
   }
 };

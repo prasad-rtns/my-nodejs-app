@@ -4,7 +4,7 @@ module.exports = {
   databases: {
     mainDb: {
       user: process.env.DB_MAIN_USER || 'sa',
-      password: process.env.DB_MAIN_PASSWORD || 'YourStrongPassword!',
+      password: process.env.DB_MAIN_PASSWORD || 'YourMainDbStrongPassword!',
       server: process.env.DB_MAIN_SERVER || 'localhost',
       database: process.env.DB_MAIN_DATABASE || 'NodeJSDemoDB',
       options: {
@@ -19,7 +19,7 @@ module.exports = {
     },
     analyticsDb: {
       user: process.env.DB_ANALYTICS_USER || 'sa',
-      password: process.env.DB_ANALYTICS_PASSWORD || 'YourAnalyticsPassword!',
+      password: process.env.DB_ANALYTICS_PASSWORD || 'YourAnalyticsDbStrongPassword!',
       server: process.env.DB_ANALYTICS_SERVER || 'localhost',
       database: process.env.DB_ANALYTICS_DATABASE || 'AnalyticsDB',
       options: {
@@ -38,7 +38,7 @@ module.exports = {
     host: process.env.DB_MAIN_SERVER || 'localhost',
     port: process.env.DB_MAIN_PORT || 1433,
     username: process.env.DB_MAIN_USER || 'sa',
-    password: process.env.DB_MAIN_PASSWORD || 'YourStrongPassword!',
+    password: process.env.DB_MAIN_PASSWORD || 'YourMainDbStrongPassword!',
     database: process.env.DB_MAIN_DATABASE || 'NodeJSDemoDB',
     pool: {
       max: 5,

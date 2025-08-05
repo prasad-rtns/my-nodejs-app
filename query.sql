@@ -1,3 +1,4 @@
+USE NodeJSDemoDB; -- Or your main database name
 CREATE PROCEDURE GetUserById
     @UserId INT
 AS
@@ -17,6 +18,29 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS UserId; -- To return the newly created ID
 END;
+
+
+USE NodeJSDemoDB; -- Or your main database name
+GO
+
+-- Stored procedure to get a user by their email address
+CREATE PROCEDURE GetUserByEmail
+    @Email NVARCHAR(100)
+AS
+BEGIN
+    -- It's important to select the PasswordHash here for login verification.
+    SELECT
+        UserId,
+        Username,
+        Email,
+        PasswordHash,
+        Role
+    FROM
+        Users
+    WHERE
+        Email = @Email;
+END;
+GO
 
 -- Use the database where you want to create these tables and procedures
 USE NodeJSDemoDB; -- Or your main database name

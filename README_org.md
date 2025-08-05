@@ -25,7 +25,7 @@ Diff
  * **Graceful Shutdown:** Ensures proper cleanup and database connection closure on application termination.
 
  ## Project Structure
-
+```bash
 my-nodejs-app/
  ├── config/
  │   ├── default.js
@@ -103,7 +103,7 @@ my-nodejs-app/
  ├── package.json
  ├── server.js
  └── swagger.js
-
+```
 ## Getting Started
 
 ### Prerequisites

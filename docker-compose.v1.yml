@@ -1,0 +1,121 @@
+version: '3.8'
+services:
+  # Node.js Application Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: node-express-app
+    ports:
+      - "3001:3000"
+    volumes:
+      - .:/app              # Mount host project dir to container /app
+      - /app/node_modules   # Anonymous volume to keep container's node_modules separate
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_MAIN_SERVER: mssql_main
+      DB_MAIN_USER: sa
+      DB_MAIN_PASSWORD: YourMainDbStrongPassword! # Ensure this matches mssql_main's SA_PASSWORD
+      DB_MAIN_DATABASE: NodeJSDemoDB
+      DB_ANALYTICS_SERVER: mssql_analytics
+      DB_ANALYTICS_USER: sa
+      DB_ANALYTICS_PASSWORD: YourAnalyticsDbStrongPassword! # Ensure this matches mssql_analytics's SA_PASSWORD
+      DB_ANALYTICS_DATABASE: AnalyticsDB
+      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB # <-- MongoDB URI
+      JWT_SECRET: a_very_secret_key_for_jwt_signing
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      LOG_LEVEL: debug
+      PROFILER_ENABLED: 'false'
+    # --- UPDATED DEPENDS_ON BLOCK ---
+    # depends_on:
+    #   mssql_main:
+    #     condition: service_healthy # Wait until mssql_main is healthy
+    #   mssql_analytics:
+    #     condition: service_healthy # Wait until mssql_analytics is healthy
+    #   redis:
+    #     condition: service_started # Redis starts fast, 'service_started' is often sufficient
+    #   mongodb:
+    #     condition: service_started # MongoDB typically starts fast enough for 'service_started'
+    # --------------------------------
+    command: npm start
+
+  # Main MS SQL Server Service
+  mssql_main:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: mssql_main_db
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourMainDbStrongPassword!" # <--- Use your actual password
+      MSSQL_PID: "Developer"
+    volumes:
+      - mssql_main_data:/var/opt/mssql
+    # --- ADD THIS HEALTHCHECK BLOCK FOR mssql_main ---
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourMainDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      interval: 10s       # Check every 10 seconds
+      timeout: 5s         # Timeout after 5 seconds
+      retries: 10         # Retry 10 times before marking unhealthy
+      start_period: 30s   # Give it 30 seconds to start up before checking
+    # --------------------------------------------------
+
+  # Analytics MS SQL Server Service
+  mssql_analytics:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: mssql_analytics_db
+    ports:
+      - "1434:1433" # Internal container port is 1433
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourAnalyticsDbStrongPassword!" # <--- Use your actual password
+      MSSQL_PID: "Developer"
+    volumes:
+      - mssql_analytics_data:/var/opt/mssql
+    # --- ADD THIS HEALTHCHECK BLOCK FOR mssql_analytics ---
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourAnalyticsDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # ------------------------------------------------------
+  
+  # Redis Cache Service
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # MongoDB Service
+  mongodb:
+    image: mongo:4.4 # Use a stable MongoDB version
+    container_name: mongodb_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    # environment:
+    #   MONGO_INITDB_ROOT_USERNAME: root # Optional: for basic auth
+    #   MONGO_INITDB_ROOT_PASSWORD: YourMongoDbRootPassword! # CHANGE THIS!
+    #   MONGO_INITDB_DATABASE: NodeJSDemoMongoDB # Default database
+    # If you want to use auth, update MONGO_URI in app service to include credentials:
+    # MONGO_URI: mongodb://root:YourMongoDbRootPassword!@mongodb:27017/NodeJSDemoMongoDB?authSource=admin
+    # --- ADD THIS HEALTHCHECK BLOCK ---
+    # healthcheck:
+    #   test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"] # Use mongosh for health check
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
+    #   start_period: 20s # Give MongoDB time to fully start
+    # -----------------------------------
+volumes:
+  mssql_main_data:
+  mssql_analytics_data:
+  redis_data:
+  mongodb_data:

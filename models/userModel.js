@@ -12,15 +12,15 @@ const userLoginSchema = Joi.object({
   password: Joi.string().required()
 });
 
-const validateUserRegistration = (data) => {
+const validateRegister = (data) => {
   return userRegistrationSchema.validate(data);
 };
 
-const validateUserLogin = (data) => {
+const validateLogin = (data) => {
   return userLoginSchema.validate(data);
 };
 
 module.exports = {
-  validateUserRegistration,
-  validateUserLogin
+  validateRegister,
+  validateLogin
 };

@@ -14,6 +14,7 @@ const dbLogger = createLogger('database', 'db.log', 'info'); // <-- CREATE A CUS
  * @returns {Promise<void>} A promise that resolves when all connections are established.
  */
 const initializeDatabaseConnections = async () => {
+  dbLogger.info('Initializing database connections...'); // <-- USE DB LOGGER
   const connectionKeys = Object.keys(dbConfigs);
   const connectionTasks = connectionKeys.map(async (dbName) => {
     const dbConfig = dbConfigs[dbName];

@@ -162,3 +162,10 @@ my-nodejs-app/
 
 ### DELETE `/api/employees/:id`
 **Headers:** Authorization: Bearer `<ADMIN_JWT>`
+
+```bash
+docker-compose down
+docker-compose build --no-cache
+docker-compose up
+npx kill-port 3000
+```

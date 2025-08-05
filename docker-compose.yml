@@ -1,5 +1,4 @@
-version: '3.8'
-
+version: '3.8' # You can remove this line as it's obsolete in newer Docker Compose versions
 services:
   # Node.js Application Service
   app:
@@ -8,33 +7,37 @@ services:
       dockerfile: Dockerfile
     container_name: node-express-app
     ports:
-      - "3000:3000"
+      - "3001:3000"
+    volumes:
+      - .:/app              # Mount host project dir to container /app
+      - /app/node_modules   # Anonymous volume to keep container's node_modules separate
     environment:
       NODE_ENV: development
       PORT: 3000
       DB_MAIN_SERVER: mssql_main
       DB_MAIN_USER: sa
-      DB_MAIN_PASSWORD: YourMainDbStrongPassword!
+      DB_MAIN_PASSWORD: YourMainDbStrongPassword! # Ensure this matches mssql_main's SA_PASSWORD
       DB_MAIN_DATABASE: NodeJSDemoDB
       DB_ANALYTICS_SERVER: mssql_analytics
       DB_ANALYTICS_USER: sa
-      DB_ANALYTICS_PASSWORD: YourAnalyticsDbStrongPassword!
+      DB_ANALYTICS_PASSWORD: YourAnalyticsDbStrongPassword! # Ensure this matches mssql_analytics's SA_PASSWORD
       DB_ANALYTICS_DATABASE: AnalyticsDB
-      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB # <-- NEW: MongoDB URI
+      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB # <-- MongoDB URI
       JWT_SECRET: a_very_secret_key_for_jwt_signing
       REDIS_HOST: redis
       REDIS_PORT: 6379
       LOG_LEVEL: debug
       PROFILER_ENABLED: 'false'
     depends_on:
-      - mssql_main
-      - mssql_analytics
-      - redis
-      - mongodb # <-- NEW: Depend on MongoDB
-    # volumes:
-    #   - .:/app
-    #   - /app/node_modules
-    command: npm run dev
+      mssql_main:
+        condition: service_healthy # Wait until mssql_main is healthy
+      mssql_analytics:
+        condition: service_healthy # Wait until mssql_analytics is healthy
+      redis:
+        condition: service_started # Redis starts fast, 'service_started' is often sufficient
+      mongodb:
+        condition: service_healthy # <--- Changed to service_healthy
+    command: npm start
 
   # Main MS SQL Server Service
   mssql_main:
@@ -44,24 +47,36 @@ services:
       - "1433:1433"
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourMainDbStrongPassword!"
+      SA_PASSWORD: "YourMainDbStrongPassword!" # <--- Use your actual password
       MSSQL_PID: "Developer"
     volumes:
       - mssql_main_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourMainDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   # Analytics MS SQL Server Service
   mssql_analytics:
     image: mcr.microsoft.com/mssql/server:2019-latest
     container_name: mssql_analytics_db
     ports:
-      - "1434:1433"
+      - "1434:1433" # Internal container port is 1433
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourAnalyticsDbStrongPassword!"
+      SA_PASSWORD: "YourAnalyticsDbStrongPassword!" # <--- Use your actual password
       MSSQL_PID: "Developer"
     volumes:
       - mssql_analytics_data:/var/opt/mssql
-
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourAnalyticsDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  
   # Redis Cache Service
   redis:
     image: redis:6.2-alpine
@@ -71,7 +86,7 @@ services:
     volumes:
       - redis_data:/data
 
-  # MongoDB Service <-- NEW
+  # MongoDB Service
   mongodb:
     image: mongo:4.4 # Use a stable MongoDB version
     container_name: mongodb_db
@@ -79,15 +94,16 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root # Optional: for basic auth
-      MONGO_INITDB_ROOT_PASSWORD: YourMongoDbRootPassword! # CHANGE THIS!
-      MONGO_INITDB_DATABASE: NodeJSDemoMongoDB # Default database
-    # If you want to use auth, update MONGO_URI in app service to include credentials:
-    # MONGO_URI: mongodb://root:YourMongoDbRootPassword!@mongodb:27017/NodeJSDemoMongoDB?authSource=admin
-
+    # No authentication environment variables or command: mongod --auth,
+    # so it will run without authentication.
+    healthcheck: # <--- Healthcheck re-enabled for unauthenticated MongoDB
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 volumes:
   mssql_main_data:
   mssql_analytics_data:
   redis_data:
-  mongodb_data: # <-- NEW: Volume for MongoDB data
+  mongodb_data:
