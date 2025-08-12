@@ -1,4 +1,5 @@
-version: '3.8' # You can remove this line as it's obsolete in newer Docker Compose versions
+version: '3.8'
+
 services:
   # Node.js Application Service
   app:
@@ -9,34 +10,38 @@ services:
     ports:
       - "3001:3000"
     volumes:
-      - .:/app              # Mount host project dir to container /app
-      - /app/node_modules   # Anonymous volume to keep container's node_modules separate
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env   # Load all env vars from .env file
     environment:
       NODE_ENV: development
       PORT: 3000
       DB_MAIN_SERVER: mssql_main
       DB_MAIN_USER: sa
-      DB_MAIN_PASSWORD: YourMainDbStrongPassword! # Ensure this matches mssql_main's SA_PASSWORD
+      DB_MAIN_PASSWORD: ${DB_MAIN_PASSWORD}
       DB_MAIN_DATABASE: NodeJSDemoDB
       DB_ANALYTICS_SERVER: mssql_analytics
       DB_ANALYTICS_USER: sa
-      DB_ANALYTICS_PASSWORD: YourAnalyticsDbStrongPassword! # Ensure this matches mssql_analytics's SA_PASSWORD
+      DB_ANALYTICS_PASSWORD: ${DB_ANALYTICS_PASSWORD}
       DB_ANALYTICS_DATABASE: AnalyticsDB
-      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB # <-- MongoDB URI
-      JWT_SECRET: a_very_secret_key_for_jwt_signing
+      MONGO_URI: mongodb://mongodb:27017/NodeJSDemoMongoDB
+      JWT_SECRET: ${JWT_SECRET}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       LOG_LEVEL: debug
       PROFILER_ENABLED: 'false'
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     depends_on:
       mssql_main:
-        condition: service_healthy # Wait until mssql_main is healthy
+        condition: service_healthy
       mssql_analytics:
-        condition: service_healthy # Wait until mssql_analytics is healthy
+        condition: service_healthy
       redis:
-        condition: service_started # Redis starts fast, 'service_started' is often sufficient
+        condition: service_started
       mongodb:
-        condition: service_healthy # <--- Changed to service_healthy
+        condition: service_healthy
     command: npm start
 
   # Main MS SQL Server Service
@@ -47,12 +52,12 @@ services:
       - "1433:1433"
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourMainDbStrongPassword!" # <--- Use your actual password
+      SA_PASSWORD: ${DB_MAIN_PASSWORD}
       MSSQL_PID: "Developer"
     volumes:
       - mssql_main_data:/var/opt/mssql
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourMainDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P '${DB_MAIN_PASSWORD}' -Q \"SELECT 1\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -63,20 +68,20 @@ services:
     image: mcr.microsoft.com/mssql/server:2019-latest
     container_name: mssql_analytics_db
     ports:
-      - "1434:1433" # Internal container port is 1433
+      - "1434:1433"
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourAnalyticsDbStrongPassword!" # <--- Use your actual password
+      SA_PASSWORD: ${DB_ANALYTICS_PASSWORD}
       MSSQL_PID: "Developer"
     volumes:
       - mssql_analytics_data:/var/opt/mssql
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourAnalyticsDbStrongPassword!' -Q \"SELECT 1\" || exit 1"]
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P '${DB_ANALYTICS_PASSWORD}' -Q \"SELECT 1\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
-  
+
   # Redis Cache Service
   redis:
     image: redis:6.2-alpine
@@ -88,20 +93,19 @@ services:
 
   # MongoDB Service
   mongodb:
-    image: mongo:4.4 # Use a stable MongoDB version
+    image: mongo:4.4
     container_name: mongodb_db
     ports:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
-    # No authentication environment variables or command: mongod --auth,
-    # so it will run without authentication.
-    healthcheck: # <--- Healthcheck re-enabled for unauthenticated MongoDB
+    healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
+
 volumes:
   mssql_main_data:
   mssql_analytics_data:
