@@ -23,6 +23,7 @@ const blogPostRoutes = require('./routes/blogPostRoutes');
 const productRoutes = require('./routes/productRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
 const candidateInterviewRoutes = require('./routes/candidateInterviewRoutes');
+const aiRoutes = require('./routes/aiRoutes'); // Add this line
 
 const app = express();
 const PORT = config.get('port');
@@ -57,6 +58,7 @@ app.use('/api/blogs', blogPostRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/interviews', candidateInterviewRoutes);
+app.use('/api/ai', aiRoutes); // Add this line
 
 // --- Custom Error Handling ---
 

@@ -1,3 +1,34 @@
+
+USE AnalyticsDB;
+GO
+
+-- Create the UserActivityLog table for analytics
+CREATE TABLE UserActivityLog (
+    LogId INT PRIMARY KEY IDENTITY(1,1),   -- Unique ID for each log entry
+    UserId INT,                            -- ID of the user performing the activity (can be NULL if not authenticated)
+    ActivityType NVARCHAR(50) NOT NULL,    -- Type of activity (e.g., 'login', 'logout', 'view_product', 'purchase')
+    Details NVARCHAR(MAX),                 -- JSON or text field for additional activity details
+    IPAddress NVARCHAR(45),                -- IP address from which the activity originated
+    Timestamp DATETIME DEFAULT GETDATE()   -- Timestamp of the activity
+);
+GO
+
+
+USE NodeJSDemoDB;
+GO
+
+-- Create the Users table
+CREATE TABLE Users (
+    UserId INT PRIMARY KEY IDENTITY(1,1), -- Auto-incrementing primary key
+    Username NVARCHAR(50) NOT NULL UNIQUE, -- User's chosen username, must be unique
+    Email NVARCHAR(100) NOT NULL UNIQUE,  -- User's email, must be unique and used for login
+    PasswordHash NVARCHAR(255) NOT NULL,  -- Stores the hashed password
+    Role NVARCHAR(50) DEFAULT 'user',     -- User's role (e.g., 'user', 'admin')
+    CreatedAt DATETIME DEFAULT GETDATE(), -- Timestamp for when the user was created
+    UpdatedAt DATETIME DEFAULT GETDATE()  -- Timestamp for last update
+);
+GO
+-- Create stored procedures for user management
 USE NodeJSDemoDB; -- Or your main database name
 CREATE PROCEDURE GetUserById
     @UserId INT

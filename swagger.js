@@ -105,7 +105,7 @@ const options = {
             updatedAt: { type: 'string', format: 'date-time', readOnly: true },
           },
         },
-        Product: { // <-- NEW: Product Schema
+        Product: {
           type: 'object',
           required: ['name', 'price', 'stock'],
           properties: {
@@ -120,11 +120,11 @@ const options = {
             updatedAt: { type: 'string', format: 'date-time', readOnly: true },
           },
         },
-        Complaint: { // <-- NEW: Complaint Schema
+        Complaint: {
           type: 'object',
           required: ['title', 'reportedBy', 'contactEmail'],
           properties: {
-            complaintId: { type: 'integer', readOnly: true, example: 1 }, // MS SQL ID
+            complaintId: { type: 'integer', readOnly: true, example: 1 },
             mongoDocId: { type: 'string', readOnly: true, example: '60c72b2f9b1d8c001f8e4d5a', description: 'MongoDB document ID' },
             title: { type: 'string', example: 'Broken AC in Office' },
             description: { type: 'string', example: 'The air conditioning unit in room 305 is not working, making it very hot.' },
@@ -135,7 +135,7 @@ const options = {
             updatedAt: { type: 'string', format: 'date-time', readOnly: true },
           },
         },
-        CandidateInterview: { // <-- NEW: Candidate Interview Schema
+        CandidateInterview: {
           type: 'object',
           required: ['candidateName', 'interviewerName', 'interviewDate'],
           properties: {
@@ -151,8 +151,44 @@ const options = {
             updatedAt: { type: 'string', format: 'date-time', readOnly: true },
           },
         },
+        // --- NEW: AI Prompt Schema for request body ---
+        AIPrompt: {
+          type: 'object',
+          required: ['message'],
+          properties: {
+            message: {
+              type: 'string',
+              description: 'The prompt message to send to the AI.',
+              example: 'How to save water consumption from Muscat, Oman and reduce the water bill?',
+            },
+            provider: {
+              type: 'string',
+              description: 'The API provider to send to the AI.',
+              example: 'openai',
+            },
+          },
+        },
+        // --- NEW: AI Response Schema for response body ---
+        AIResponse: {
+          type: 'object',
+          properties: {
+            response: {
+              type: 'string',
+              description: "The AI's generated response.",
+              example: "To save water in Muscat, Oman and reduce your bill, focus on efficient irrigation, fix leaks, and consider greywater recycling.",
+            },
+          },
+        },
       },
     },
+    // --- NEW: Global Tags Definition ---
+    tags: [
+      {
+        name: 'AI',
+        description: 'API interaction endpoints for AI services.',
+      },
+      // ... (your existing tags like 'Users', 'Employees', 'Departments', etc.)
+    ],
     paths: {
       '/users/logout': {
         post: {
@@ -193,7 +229,53 @@ const options = {
           },
         },
       },
-      // ... (your existing paths for /users, /employees, /departments, /tasks, /blogs)
+      // --- NEW: AI Prompt Path ---
+      '/ai/prompt': {
+        post: {
+          summary: 'Get a response from the AI model based on a prompt',
+          tags: ['AI'],
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/AIPrompt', // Reference the new schema
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Successful AI response',
+              content: {
+                'application/json': {
+                  schema: {
+                    $ref: '#/components/schemas/AIResponse', // Reference the new schema
+                  },
+                },
+              },
+            },
+            '400': {
+              description: 'Invalid input or missing prompt message',
+            },
+            '401': {
+              description: 'Authentication token required',
+            },
+            '403': {
+              description: 'Invalid or expired token',
+            },
+            '500': {
+              description: 'Internal server error',
+            },
+          },
+        },
+      },
+      // ... (your existing paths for /users, /employees, /departments, /tasks, /blogs, /products, /complaints, /candidateinterviews)
     },
   },
   apis: ['./routes/*.js', './controllers/*.js'],
