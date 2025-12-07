@@ -1,4 +1,5 @@
 // server.js
+require('dotenv').config();
 require('express-async-errors'); // <--- CRITICAL: MUST BE THE VERY FIRST LINE
 const express = require('express');
 const cors = require('cors');
@@ -16,14 +17,14 @@ const swaggerSpec = require('./swagger');
 
 // Routes
 const userRoutes = require('./routes/userRoutes');
-const employeeRoutes = require('./routes/employeeRoutes');
-const departmentRoutes = require('./routes/departmentRoutes');
-const taskRoutes = require('./routes/taskRoutes');
-const blogPostRoutes = require('./routes/blogPostRoutes');
-const productRoutes = require('./routes/productRoutes');
-const complaintRoutes = require('./routes/complaintRoutes');
-const candidateInterviewRoutes = require('./routes/candidateInterviewRoutes');
-const aiRoutes = require('./routes/aiRoutes'); // Add this line
+const employeeRoutes = require('./routes/employeeRoutes'); // SQL SP
+const departmentRoutes = require('./routes/departmentRoutes'); // SQL Departments
+const taskRoutes = require('./routes/taskRoutes'); // Sequelize Tasks
+const blogPostRoutes = require('./routes/blogPostRoutes'); //SQL Blog Posts
+const productRoutes = require('./routes/productRoutes'); // Sequelize Products
+const complaintRoutes = require('./routes/complaintRoutes'); // SQL + MongoDB Complaints
+const candidateInterviewRoutes = require('./routes/candidateInterviewRoutes'); // MongoDB
+//const aiRoutes = require('./routes/aiRoutes'); // Add this line
 
 const app = express();
 const PORT = config.get('port');
@@ -58,7 +59,7 @@ app.use('/api/blogs', blogPostRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/interviews', candidateInterviewRoutes);
-app.use('/api/ai', aiRoutes); // Add this line
+//app.use('/api/ai', aiRoutes); // Add this line
 
 // --- Custom Error Handling ---
 
@@ -153,9 +154,9 @@ app.use((err, req, res, next) => {
 let server; // Declare server variable here so it's accessible globally
 
 Promise.all([
+  connectMongoDB(), // MongoDB connection
   initializeDatabaseConnections(), // MS SQL pools
-  connectSequelize(), // Sequelize (MS SQL)
-  connectMongoDB() // MongoDB connection
+  //connectSequelize(), // Sequelize (MS SQL)
 ]).then(() => {
   logger.info('All database connections (MS SQL, Sequelize, MongoDB) established successfully.');
   // Start the server ONLY after database connections are established

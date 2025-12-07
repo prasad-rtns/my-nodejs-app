@@ -14,7 +14,7 @@ RUN npm install --omit=dev
 COPY . .
 
 # Expose the port the app runs on
-EXPOSE 3001
+EXPOSE 4001
 
 # Set NODE_ENV to production for optimized builds
 ENV NODE_ENV=production

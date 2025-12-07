@@ -9,6 +9,7 @@ const connectionPromises = {};
 
 const dbLogger = createLogger('database', 'db.log', 'info'); // <-- CREATE A CUSTOM DB LOGGER
 
+dbLogger.info(`APP SQL CONFIG:'${dbConfigs}'`);
 /**
  * Initializes and connects to all defined databases.
  * @returns {Promise<void>} A promise that resolves when all connections are established.
@@ -18,6 +19,7 @@ const initializeDatabaseConnections = async () => {
   const connectionKeys = Object.keys(dbConfigs);
   const connectionTasks = connectionKeys.map(async (dbName) => {
     const dbConfig = dbConfigs[dbName];
+    dbLogger.info(`APP SQL dbName:\n${JSON.stringify(dbConfig, null, 2)}`);
     if (!dbConfig) {
       dbLogger.error(`Configuration for database '${dbName}' not found.`); // <-- USE DB LOGGER
       return;

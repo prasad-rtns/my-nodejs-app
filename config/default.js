@@ -1,6 +1,6 @@
 // config/default.js
 module.exports = {
-  port: process.env.PORT || 3000,
+  port: process.env.PORT || 4000,
   databases: {
     mainDb: {
       user: process.env.DB_MAIN_USER || 'sa',
@@ -20,7 +20,7 @@ module.exports = {
     analyticsDb: {
       user: process.env.DB_ANALYTICS_USER || 'sa',
       password: process.env.DB_ANALYTICS_PASSWORD || 'YourAnalyticsDbStrongPassword!',
-      server: process.env.DB_ANALYTICS_SERVER || 'localhost',
+      server: process.env.DB_ANALYTICS_SERVER || 'localhost,1434',
       database: process.env.DB_ANALYTICS_DATABASE || 'AnalyticsDB',
       options: {
         encrypt: false,
